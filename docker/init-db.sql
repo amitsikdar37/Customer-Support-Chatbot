@@ -1,0 +1,6 @@
+CREATE DATABASE chatwoot;
+CREATE DATABASE frontdesk;
+
+\c frontdesk
+
+CREATE EXTENSION IF NOT EXISTS vector;
