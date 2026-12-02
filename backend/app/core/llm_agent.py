@@ -198,7 +198,7 @@ async def run_support_agent(
             types.Content(role="user", parts=[types.Part.from_text(text=user_prompt)]),
             response.candidates[0].content,
             types.Content(
-                role="tool",
+                role="user",
                 parts=[
                     types.Part.from_function_response(
                         name="get_order_status",

@@ -1,23 +1,33 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.db.postgres import check_postgres_health, close_db, init_db
 from app.db.redis_client import close_redis, get_redis
 from app.routes.mock_store import router as mock_store_router
+from app.routes.ops import router as ops_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Runs once when FastAPI starts
     await init_db()
     yield
-    # Runs once when FastAPI shuts down
     await close_db()
     await close_redis()
 
 
 app = FastAPI(title="Privacy-First WhatsApp Front Desk", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(mock_store_router)
+app.include_router(ops_router)
 
 
 @app.get("/health")
