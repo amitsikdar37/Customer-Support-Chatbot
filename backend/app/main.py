@@ -6,6 +6,7 @@ from app.db.postgres import check_postgres_health, close_db, init_db
 from app.db.redis_client import close_redis, get_redis
 from app.routes.mock_store import router as mock_store_router
 from app.routes.ops import router as ops_router
+from app.routes.webhooks import router as webhooks_router
 
 
 @asynccontextmanager
@@ -28,6 +29,7 @@ app.add_middleware(
 
 app.include_router(mock_store_router)
 app.include_router(ops_router)
+app.include_router(webhooks_router)
 
 
 @app.get("/health")

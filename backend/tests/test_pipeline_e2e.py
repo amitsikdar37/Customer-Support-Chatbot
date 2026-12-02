@@ -5,7 +5,8 @@ import redis.asyncio as redis
 
 from app.config import get_settings
 from app.core.pipeline import run_turn
-
+import httpx
+from app.main import app
 
 @pytest_asyncio.fixture
 async def redis_conn():
@@ -136,3 +137,71 @@ async def test_e2e_escalation_skips_gemini_pauses_bot_and_alerts_n8n(redis_conn)
     assert ("502" == str(spy_cw.statuses[0][0])) and (spy_cw.statuses[0][1] == "open")
     assert len(spy_n8n.alerts) == 1
     assert "rahul@okhdfcbank" not in repr(spy_n8n.alerts)
+
+@pytest.mark.asyncio
+async def test_webhook_ignores_open_conversation_and_non_incoming_events(monkeypatch):
+    called = []
+
+    async def spy_enqueue(*args, **kwargs):
+        called.append(kwargs)
+        return True, None
+
+    monkeypatch.setattr("app.routes.webhooks.enqueue_and_schedule", spy_enqueue)
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        # 1. Conversation is "open" (human-owned) -> MUST be ignored!
+        r_open = await client.post(
+            "/webhooks/chatwoot",
+            json={
+                "event": "message_created",
+                "message_type": "incoming",
+                "content": "Hello?",
+                "id": 1001,
+                "sender": {"type": "contact"},
+                "conversation": {"id": 12, "status": "open"},
+            },
+        )
+        assert r_open.status_code == 200
+        assert r_open.json() == {"status": "ignored"}
+
+        # 2. conversation_updated has totally different shape -> MUST NOT crash
+        r_updated = await client.post(
+            "/webhooks/chatwoot",
+            json={"event": "conversation_updated", "id": 12, "status": "open"},
+        )
+        assert r_updated.status_code == 200
+        assert r_updated.json() == {"status": "ignored"}
+
+        # 3. Outgoing bot message -> MUST be ignored (no infinite loop)
+        r_out = await client.post(
+            "/webhooks/chatwoot",
+            json={
+                "event": "message_created",
+                "message_type": "outgoing",
+                "content": "Bot reply",
+                "id": 1002,
+                "sender": {"type": "agent_bot"},
+                "conversation": {"id": 12, "status": "pending"},
+            },
+        )
+        assert r_out.status_code == 200
+        assert r_out.json() == {"status": "ignored"}
+
+        # 4. Valid incoming contact message on "pending" -> MUST be accepted
+        r_ok = await client.post(
+            "/webhooks/chatwoot",
+            json={
+                "event": "message_created",
+                "message_type": "incoming",
+                "content": "Do you have COD?",
+                "id": 1003,
+                "sender": {"type": "contact"},
+                "conversation": {"id": 12, "status": "pending"},
+            },
+        )
+        assert r_ok.status_code == 200
+        assert r_ok.json() == {"status": "accepted"}
+
+    assert len(called) == 1
+    assert called[0]["conversation_id"] == 12
