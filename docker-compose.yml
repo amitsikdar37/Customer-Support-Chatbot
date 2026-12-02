@@ -106,6 +106,9 @@ services:
       - .env
     ports:
       - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
     depends_on:
       postgres:
         condition: service_healthy
