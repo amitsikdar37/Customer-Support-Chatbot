@@ -1,0 +1,52 @@
+[
+  {
+    "doc_name": "cod_policy",
+    "category": "payments",
+    "content": "Cash on Delivery (COD) is available across 19,000+ Indian pin codes for orders between ₹299 and ₹5,000. A flat ₹49 COD handling fee applies to COD orders. For orders above ₹5,000, only prepaid payment methods are accepted. Customers must confirm COD orders via OTP at checkout."
+  },
+  {
+    "doc_name": "delivery_sla",
+    "category": "shipping",
+    "content": "Orders placed before 2:00 PM IST are dispatched the same business day. Delivery takes 2-3 business days in metro cities (Delhi NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune) and 4-6 business days in Tier-2 and Tier-3 cities via BlueDart, Delhivery, or Xpressbees."
+  },
+  {
+    "doc_name": "return_and_exchange",
+    "category": "returns",
+    "content": "We offer a 7-day hassle-free return and exchange window from the date of delivery. Products must be unused, unwashed, with original tags and packaging intact. Reverse pickup is free for defective or incorrect items; a ₹99 reverse logistics fee applies for size or preference exchanges."
+  },
+  {
+    "doc_name": "refund_timelines",
+    "category": "refunds",
+    "content": "Once the returned item passes quality check at our warehouse, prepaid order refunds are credited to the original payment method within 5-7 business days. For COD orders, refunds are issued via a secure bank/NEFT payout link within 3-5 business days after pickup."
+  },
+  {
+    "doc_name": "order_cancellation",
+    "category": "orders",
+    "content": "Orders can be cancelled anytime before they are dispatched from our fulfillment center. Once an order is shipped and has a tracking number, it cannot be cancelled in the system—simply decline delivery at your doorstep when the courier arrives."
+  },
+  {
+    "doc_name": "damaged_or_wrong_item",
+    "category": "returns",
+    "content": "If you receive a damaged, leaked, or wrong item, please share a clear photo or unboxing video within 48 hours of delivery. We will ship a free replacement within 24 hours without waiting for the damaged item to return."
+  },
+  {
+    "doc_name": "product_warranty",
+    "category": "warranty",
+    "content": "Electronic grooming and wellness devices carry a 6-month manufacturing warranty from the delivery date (physical damage or water damage excluded). Skincare, supplements, and opened consumables are non-returnable once the hygiene seal is broken unless defective."
+  },
+  {
+    "doc_name": "prepaid_discounts_and_shipping",
+    "category": "payments",
+    "content": "Prepaid orders (cards, netbanking, wallets) enjoy free standard shipping on orders above ₹799 and an instant 5% prepaid discount applied automatically at checkout. Orders below ₹799 carry a ₹59 standard shipping fee."
+  },
+  {
+    "doc_name": "gst_invoice",
+    "category": "billing",
+    "content": "A GST-compliant tax invoice is automatically sent to your registered email as soon as your order is dispatched. To claim B2B GST input tax credit, you must enter your 15-digit GSTIN on the checkout page before placing the order."
+  },
+  {
+    "doc_name": "international_shipping",
+    "category": "shipping",
+    "content": "Currently, we ship exclusively within India across all 28 states and 8 Union Territories. International shipping is not supported at this time."
+  }
+]
