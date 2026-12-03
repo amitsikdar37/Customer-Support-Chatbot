@@ -1,0 +1,72 @@
+{
+  "name": "Frontdesk Escalation Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escalation-alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-1-webhook",
+      "name": "Escalation Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "escalation-alert-hook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst payload = raw.body ?? raw;\n\nconst piiList = Array.isArray(payload.pii_types_detected) && payload.pii_types_detected.length > 0\n  ? payload.pii_types_detected.join(', ')\n  : 'None';\n\nconst alertText = [\n  `🚨 *PRIORITY ESCALATION* (Conversation #${payload.conversation_id})`,\n  `• *Reason:* ${payload.reason || 'unspecified'}`,\n  `• *PII Scrubbed:* ${piiList}`,\n  `• *Redacted Summary:* ${payload.redacted_summary || ''}`,\n  `• *Open Ticket:* ${payload.chatwoot_url || 'N/A'}`\n].join('\\n');\n\nreturn [{\n  json: {\n    conversation_id: payload.conversation_id,\n    turn_id: payload.turn_id,\n    reason: payload.reason,\n    alert_text: alertText\n  }\n}];"
+      },
+      "id": "node-2-format",
+      "name": "Format Priority Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text }) }}",
+        "options": {}
+      },
+      "id": "node-3-dispatch",
+      "name": "Dispatch Slack or Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'alert_dispatched', conversation_id: $('Format Priority Alert').item.json.conversation_id }) }}",
+        "options": {}
+      },
+      "id": "node-4-respond",
+      "name": "Respond to FastAPI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 300]
+    }
+  ],
+  "connections": {
+    "Escalation Webhook": {
+      "main": [[{ "node": "Format Priority Alert", "type": "main", "index": 0 }]]
+    },
+    "Format Priority Alert": {
+      "main": [[{ "node": "Dispatch Slack or Webhook Alert", "type": "main", "index": 0 }]]
+    },
+    "Dispatch Slack or Webhook Alert": {
+      "main": [[{ "node": "Respond to FastAPI", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
