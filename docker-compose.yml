@@ -122,17 +122,17 @@ services:
     networks:
       - frontdesk_net
 
-    frontend:
-      build: ./frontend
-      ports:
-        - "5173:5173"
-      volumes:
-        - ./frontend/src:/app/src
-      depends_on:
-        fastapi:
-          condition: service_healthy
-      networks:
-        - frontdesk_net
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    networks:
+      - frontdesk_net
 
 networks:
   frontdesk_net:
