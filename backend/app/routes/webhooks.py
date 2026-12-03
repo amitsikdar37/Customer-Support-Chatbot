@@ -43,11 +43,27 @@ async def chatwoot_webhook(request: Request) -> dict:
     event = payload.get("event")
     message_type = payload.get("message_type")
     is_private = bool(payload.get("private", False))
+
     sender = payload.get("sender") or {}
     sender_type = sender.get("type") if isinstance(sender, dict) else None
+
     conversation = payload.get("conversation") or {}
     conv_status = conversation.get("status") if isinstance(conversation, dict) else None
     conv_id = conversation.get("id") if isinstance(conversation, dict) else None
+
+    # Chatwoot v4.19 sends contact_type ("lead"/"customer") on root sender for contacts
+    messages = conversation.get("messages") if isinstance(conversation, dict) else None
+    first_msg_sender_type = (
+        messages[0].get("sender_type")
+        if isinstance(messages, list) and messages and isinstance(messages[0], dict)
+        else None
+    )
+    is_contact = (
+        sender_type == "contact"
+        or (isinstance(sender, dict) and "contact_type" in sender)
+        or first_msg_sender_type == "Contact"
+    )
+
     msg_id = payload.get("id")
     content = (payload.get("content") or "").strip()
 
@@ -56,7 +72,7 @@ async def chatwoot_webhook(request: Request) -> dict:
         event != "message_created"
         or message_type != "incoming"
         or is_private
-        or sender_type != "contact"
+        or not is_contact
         or conv_status != "pending"
         or not conv_id
         or not msg_id
